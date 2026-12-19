@@ -18,8 +18,6 @@
   --blue-deep:   #08456E;
   --ink:         #2B2B2B;
   --white:       #FFFFFF;
-  --green:       #3FBF3F;
-  --red:         #FF5A5A;
 }
 
 *{ box-sizing: border-box; }
@@ -51,10 +49,10 @@ body{
 .screen{ display: none; }
 .screen.active{
   display: block;
-  animation: screenIn .45s cubic-bezier(.22,.9,.3,1.1) both;
+  animation: screenIn .35s cubic-bezier(.22,.9,.3,1.1) both;
 }
 @keyframes screenIn{
-  from { opacity: 0; transform: translateY(26px) scale(.97); }
+  from { opacity: 0; transform: translateY(20px) scale(.98); }
   to   { opacity: 1; transform: none; }
 }
 
@@ -146,10 +144,10 @@ body{
 }
 
 @keyframes cardPop{
-  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
   to   { opacity: 1; transform: none; }
 }
-.card.pop{ animation: cardPop .35s ease both; }
+.card.pop{ animation: cardPop .28s ease both; }
 
 .progress{
   display: flex;
@@ -224,14 +222,36 @@ body{
   inset: 0;
   z-index: 100;
   background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 1.8s ease;
+  transition: opacity 0.7s ease;   /* быстрый, но плавный уход в чёрный */
 }
 #blackout.show{
   opacity: 1;
   pointer-events: auto;
 }
+
+/* Тёплый текст на чёрном экране */
+#final-text{
+  max-width: 340px;
+  margin: 0;
+  text-align: center;
+  font-family: 'Comfortaa', 'Nunito', sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  letter-spacing: .3px;
+  color: #F3D27A;
+  text-shadow: 0 0 24px rgba(243,210,122,.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+#final-text.show{ opacity: 1; }
 </style>
 </head>
 
@@ -242,7 +262,7 @@ body{
   <!-- ЭКРАН 1 — ВЫБОР ПЕРСОНАЖА -->
   <section class="screen active" id="screen-select">
     <h1 class="title">Выбери, кто ты из миньонов!</h1>
-    <p class="subtitle">4 весёлых вопроса и 🍌</p>
+    <p class="subtitle">4 весёлых вопроса и сюрприз 🍌</p>
     <div class="chars" id="chars"></div>
   </section>
 
@@ -259,7 +279,9 @@ body{
 </div>
 
 <!-- ЧЁРНЫЙ ЭКРАН-ОТРАЖЕНИЕ -->
-<div id="blackout" aria-hidden="true"></div>
+<div id="blackout" aria-hidden="true">
+  <p id="final-text"></p>
+</div>
 
 <script>
 /* ================================================================
@@ -304,16 +326,27 @@ const QUESTIONS = [
     ]
   },
   {
-    final:   true,
-    text:    (name) => `И последний вопрос, ${name}... Что больше всего нравится миньонам?`,
+    // ФИНАЛЬНЫЙ ВОПРОС — любой ответ запускает отражение
+    final: true,
+    text:  (name) => `${name}, а как ты думаешь, кто повелителю миньонов нравится больше всех?`,
     options: () => [
-      'Служить самому крутому злодею',
-      'Устраивать весёлый хаос',
-      'Петь песни на миньонском',
-      'Танцевать диско'
+      'Бен',
+      'Точно не миньоны 😄',
+      'Тот, кто обожает бананы 🍌',
+      'Все миньоны 😉',
+      'Люди, которым нравятся миньоны',
+      'Все, кто любит хаос и веселье',
+      'Смешные ребята в очках-гогглах'
     ]
   }
 ];
+
+/* ----------------------------------------------------------------
+   ★★★★★ ФИНАЛЬНАЯ ФРАЗА НА ЧЁРНОМ ЭКРАНЕ ★★★★★
+   Поменяй текст ниже на свой — он появится после затухания.
+   Можно использовать HTML-теги, например <br> для переноса строки<br>Вот кто нравится мне больше всего ❤️.
+   ---------------------------------------------------------------- */
+const FINAL_TEXT = 'Присмотрись в экран... 👀';
 
 /* ================================================================
    2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
@@ -339,6 +372,7 @@ const quizSub      = document.getElementById('quiz-sub');
 const qTextEl      = document.getElementById('q-text');
 const qOptionsEl   = document.getElementById('q-options');
 const blackoutEl   = document.getElementById('blackout');
+const finalTextEl  = document.getElementById('final-text');
 
 /* ================================================================
    4. СОСТОЯНИЕ
@@ -360,6 +394,8 @@ function init() {
   });
 
   CHARACTERS.forEach(ch => charsEl.appendChild(makeCharCard(ch)));
+
+  finalTextEl.innerHTML = FINAL_TEXT;
 }
 
 function makeCharCard(ch) {
@@ -392,7 +428,7 @@ function makeCharCard(ch) {
 
   btn.addEventListener('click', () => {
     btn.classList.add('picked');
-    setTimeout(() => startQuiz(ch), 200);
+    setTimeout(() => startQuiz(ch), 150);
   });
 
   return btn;
@@ -444,7 +480,7 @@ function renderQuestion() {
 }
 
 /* ================================================================
-   8. ОБРАБОТКА ОТВЕТА (без подсветки правильного/неправильного)
+   8. ОБРАБОТКА ОТВЕТА (быстрый переход)
    ================================================================ */
 function handleAnswer(q) {
   if (state.locked) return;
@@ -452,25 +488,30 @@ function handleAnswer(q) {
 
   qOptionsEl.style.pointerEvents = 'none';
 
-  // Финальный вопрос → чёрный экран
+  // Финальный вопрос → сразу быстро уходим в чёрный экран
   if (q.final) {
-    setTimeout(startBlackout, 300);
+    setTimeout(startBlackout, 120);
     return;
   }
 
-  // Обычный вопрос → просто переходим к следующему
+  // Обычный вопрос → почти сразу следующий
   state.qIndex++;
   setTimeout(() => {
     if (state.qIndex < QUESTIONS.length) renderQuestion();
-  }, 500);
+  }, 220);
 }
 
 /* ================================================================
-   9. ЧЁРНЫЙ ЭКРАН-ОТРАЖЕНИЕ (без текста)
+   9. ЧЁРНЫЙ ЭКРАН-ОТРАЖЕНИЕ + ФИНАЛЬНЫЙ ТЕКСТ
    ================================================================ */
 function startBlackout() {
   document.body.style.overflow = 'hidden';
   blackoutEl.classList.add('show');
+
+  // Быстро (через 0.8 сек после начала затухания) показываем тёплый текст
+  setTimeout(() => {
+    finalTextEl.classList.add('show');
+  }, 800);
 }
 
 /* ================================================================
