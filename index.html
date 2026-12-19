@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FCE029">
+<title>Кто ты из миньонов? 🍌</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --yellow:      #FCE029;
+  --yellow-soft: #FFF6B8;
+  --blue:        #0A75BC;
+  --blue-deep:   #08456E;
+  --ink:         #2B2B2B;
+  --white:       #FFFFFF;
+  --green:       #3FBF3F;
+  --red:         #FF5A5A;
+}
+
+*{ box-sizing: border-box; }
+html, body{ margin:0; padding:0; }
+
+body{
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--yellow-soft) 0%, var(--yellow) 45%, #F2C400 100%);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app{
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.screen{ display: none; }
+.screen.active{
+  display: block;
+  animation: screenIn .45s cubic-bezier(.22,.9,.3,1.1) both;
+}
+@keyframes screenIn{
+  from { opacity: 0; transform: translateY(26px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.title{
+  font-family: 'Comfortaa', 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.45rem, 6.5vw, 1.95rem);
+  line-height: 1.25;
+  text-align: center;
+  margin: 0 0 8px;
+  color: #fff;
+  text-shadow: 0 2px 0 var(--blue), 0 6px 14px rgba(10,117,188,.45);
+  letter-spacing: .2px;
+}
+
+.subtitle{
+  text-align: center;
+  font-weight: 800;
+  font-size: .95rem;
+  color: #0A5A8F;
+  margin: 0 0 18px;
+  opacity: .9;
+}
+
+.chars{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.char{
+  flex: 0 0 calc(50% - 6px);
+  background: var(--white);
+  border: 3px solid transparent;
+  border-radius: 22px;
+  padding: 10px 10px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 6px 0 rgba(10,117,188,.16), 0 12px 26px rgba(10,60,90,.14);
+  transition: transform .14s ease, box-shadow .14s ease, border-color .18s ease;
+}
+.char:active{
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(10,117,188,.16), 0 6px 14px rgba(10,60,90,.14);
+}
+.char.picked{
+  border-color: var(--blue);
+  transform: translateY(4px) scale(.98);
+}
+
+.thumb{
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  background: #FFFBE0;
+  border: 2px dashed rgba(10,117,188,.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 9px;
+}
+.thumb img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.thumb.is-empty::after{
+  content: '🍌';
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.char-name{
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--blue);
+  letter-spacing: .2px;
+}
+
+.card{
+  background: var(--white);
+  border-radius: 26px;
+  padding: 20px 18px 18px;
+  box-shadow: 0 12px 32px rgba(10,60,90,.18), 0 4px 0 rgba(10,117,188,.14);
+}
+
+@keyframes cardPop{
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+.card.pop{ animation: cardPop .35s ease both; }
+
+.progress{
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.dot{
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(10,117,188,.2);
+  transition: width .3s ease, background .3s ease;
+}
+.dot.active{
+  width: 22px;
+  border-radius: 5px;
+  background: var(--blue);
+}
+
+.quiz-sub{
+  text-align: center;
+  font-weight: 800;
+  font-size: .85rem;
+  color: var(--blue);
+  margin: 0 0 10px;
+  letter-spacing: .2px;
+}
+
+.question{
+  font-family: 'Comfortaa', 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 4.6vw, 1.2rem);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--blue-deep);
+  margin: 0 0 4px;
+}
+
+.options{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.option{
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid rgba(10,117,188,.18);
+  background: var(--white);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(10,117,188,.12);
+  transition: transform .12s ease, background .2s ease,
+              border-color .2s ease, box-shadow .2s ease, color .2s ease;
+}
+.option:active{
+  transform: scale(.97);
+  box-shadow: 0 1px 0 rgba(10,117,188,.12);
+}
+
+/* Чёрный экран-отражение */
+#blackout{
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.8s ease;
+}
+#blackout.show{
+  opacity: 1;
+  pointer-events: auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- ЭКРАН 1 — ВЫБОР ПЕРСОНАЖА -->
+  <section class="screen active" id="screen-select">
+    <h1 class="title">Выбери, кто ты из миньонов!</h1>
+    <p class="subtitle">4 весёлых вопроса и один сюрприз 🍌</p>
+    <div class="chars" id="chars"></div>
+  </section>
+
+  <!-- ЭКРАН 2 — ВИКТОРИНА -->
+  <section class="screen" id="screen-quiz">
+    <div class="card" id="quiz-card">
+      <div class="progress" id="progress"></div>
+      <p class="quiz-sub" id="quiz-sub"></p>
+      <h2 class="question" id="q-text"></h2>
+      <div class="options" id="q-options"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ЧЁРНЫЙ ЭКРАН-ОТРАЖЕНИЕ -->
+<div id="blackout" aria-hidden="true"></div>
+
+<script>
+/* ================================================================
+   1. ДАННЫЕ
+   ================================================================ */
+const CHARACTERS = [
+  { name: 'Боб',    img: 'images1.png', friend: 'Плюшевый мишка Тим' },
+  { name: 'Кевин',  img: 'images2.png', friend: 'Стюарт и Боб' },
+  { name: 'Стюарт', img: 'images3.png', friend: 'Его гитара и Боб' },
+  { name: 'Отто',   img: 'images4.png', friend: 'Камень с глазами' },
+  { name: 'Дейв',   img: 'images5.png', friend: 'Стюарт и Боб' }
+];
+
+const WRONG_FRIENDS = [
+  'Скучный кактус',
+  'Банан-предатель',
+  'Груша-завистница',
+  'Робот-пылесос'
+];
+
+const QUESTIONS = [
+  {
+    text:    (name) => `${name}, а кто твой лучший друг?`,
+    options: (char) => [char.friend, ...shuffle(WRONG_FRIENDS).slice(0, 3)]
+  },
+  {
+    text:    (name) => `${name}, а где живут миньоны?`,
+    options: () => [
+      'В тайном подземном логове Грю',
+      'На Луне',
+      'В замке из бананов',
+      'В Антарктиде, в ледяной пещере'
+    ]
+  },
+  {
+    text:    () => 'Без чего не проживёт ни один миньон? Что они обожают есть?',
+    options: () => [
+      'Бананы! (Bello, Banana!)',
+      'Брокколи',
+      'Острый перец чили',
+      'Жареные гвозди'
+    ]
+  },
+  {
+    final:   true,
+    text:    (name) => `И последний вопрос, ${name}... Что больше всего нравится миньонам?`,
+    options: () => [
+      'Служить самому крутому злодею',
+      'Устраивать весёлый хаос',
+      'Петь песни на миньонском',
+      'Танцевать диско'
+    ]
+  }
+];
+
+/* ================================================================
+   2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+   ================================================================ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ================================================================
+   3. ССЫЛКИ НА ЭЛЕМЕНТЫ
+   ================================================================ */
+const screenSelect = document.getElementById('screen-select');
+const screenQuiz   = document.getElementById('screen-quiz');
+const charsEl      = document.getElementById('chars');
+const progressEl   = document.getElementById('progress');
+const quizCard     = document.getElementById('quiz-card');
+const quizSub      = document.getElementById('quiz-sub');
+const qTextEl      = document.getElementById('q-text');
+const qOptionsEl   = document.getElementById('q-options');
+const blackoutEl   = document.getElementById('blackout');
+
+/* ================================================================
+   4. СОСТОЯНИЕ
+   ================================================================ */
+let state = {
+  char:   null,
+  qIndex: 0,
+  locked: false
+};
+
+/* ================================================================
+   5. ИНИЦИАЛИЗАЦИЯ
+   ================================================================ */
+function init() {
+  QUESTIONS.forEach(() => {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    progressEl.appendChild(dot);
+  });
+
+  CHARACTERS.forEach(ch => charsEl.appendChild(makeCharCard(ch)));
+}
+
+function makeCharCard(ch) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'char';
+  btn.setAttribute('aria-label', 'Выбрать персонажа ' + ch.name);
+
+  const thumb = document.createElement('div');
+  thumb.className = 'thumb';
+
+  const img = document.createElement('img');
+  img.src = ch.img;
+  img.alt = ch.name;
+  img.decoding = 'async';
+
+  img.addEventListener('error', () => {
+    img.remove();
+    thumb.classList.add('is-empty');
+  });
+
+  thumb.appendChild(img);
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'char-name';
+  nameEl.textContent = ch.name;
+
+  btn.appendChild(thumb);
+  btn.appendChild(nameEl);
+
+  btn.addEventListener('click', () => {
+    btn.classList.add('picked');
+    setTimeout(() => startQuiz(ch), 200);
+  });
+
+  return btn;
+}
+
+/* ================================================================
+   6. ПЕРЕХОД К ВИКТОРИНЕ
+   ================================================================ */
+function startQuiz(ch) {
+  state = { char: ch, qIndex: 0, locked: false };
+  screenSelect.classList.remove('active');
+  screenQuiz.classList.add('active');
+  renderQuestion();
+}
+
+/* ================================================================
+   7. ОТРИСОВКА ВОПРОСА
+   ================================================================ */
+function renderQuestion() {
+  const q    = QUESTIONS[state.qIndex];
+  const char = state.char;
+
+  [...progressEl.children].forEach((dot, i) => {
+    dot.classList.toggle('active', i === state.qIndex);
+  });
+
+  quizSub.textContent = state.qIndex === 0
+    ? `Отличный выбор, ${char.name}! Погнали дальше...`
+    : `Вопрос ${state.qIndex + 1} из ${QUESTIONS.length}`;
+
+  qTextEl.textContent = q.text(char.name);
+
+  qOptionsEl.innerHTML = '';
+  qOptionsEl.style.pointerEvents = '';
+  state.locked = false;
+
+  shuffle(q.options(char)).forEach(optionText => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option';
+    btn.textContent = optionText;
+    btn.addEventListener('click', () => handleAnswer(q));
+    qOptionsEl.appendChild(btn);
+  });
+
+  quizCard.classList.remove('pop');
+  void quizCard.offsetWidth;
+  quizCard.classList.add('pop');
+}
+
+/* ================================================================
+   8. ОБРАБОТКА ОТВЕТА (без подсветки правильного/неправильного)
+   ================================================================ */
+function handleAnswer(q) {
+  if (state.locked) return;
+  state.locked = true;
+
+  qOptionsEl.style.pointerEvents = 'none';
+
+  // Финальный вопрос → чёрный экран
+  if (q.final) {
+    setTimeout(startBlackout, 300);
+    return;
+  }
+
+  // Обычный вопрос → просто переходим к следующему
+  state.qIndex++;
+  setTimeout(() => {
+    if (state.qIndex < QUESTIONS.length) renderQuestion();
+  }, 500);
+}
+
+/* ================================================================
+   9. ЧЁРНЫЙ ЭКРАН-ОТРАЖЕНИЕ (без текста)
+   ================================================================ */
+function startBlackout() {
+  document.body.style.overflow = 'hidden';
+  blackoutEl.classList.add('show');
+}
+
+/* ================================================================
+   10. СТАРТ
+   ================================================================ */
+init();
+</script>
+</body>
+</html>
