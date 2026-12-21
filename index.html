@@ -56,6 +56,88 @@ body{
   to   { opacity: 1; transform: none; }
 }
 
+/* ============================================================
+   ПРИВЕТСТВЕННЫЙ ЭКРАН (ГЛАВА МИНЬОНОВ)
+   ============================================================ */
+.intro-card{
+  background: var(--white);
+  border-radius: 28px;
+  padding: 26px 20px 24px;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(10,60,90,.2), 0 5px 0 rgba(10,117,188,.16);
+}
+
+.intro-badge{
+  display: inline-block;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 900;
+  font-size: .78rem;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 0 rgba(8,69,110,.35);
+}
+
+.intro-emoji{
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #FFF6B8, var(--yellow));
+  border: 3px dashed rgba(10,117,188,.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.2rem;
+  line-height: 1;
+  box-shadow: inset 0 -6px 0 rgba(10,117,188,.12);
+}
+
+.intro-title{
+  font-family: 'Comfortaa', 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.3rem, 5.8vw, 1.65rem);
+  line-height: 1.3;
+  color: var(--blue-deep);
+  margin: 0 0 10px;
+}
+
+.intro-text{
+  font-weight: 700;
+  font-size: .98rem;
+  line-height: 1.5;
+  color: #0A5A8F;
+  margin: 0 0 22px;
+  opacity: .92;
+}
+
+.btn-main{
+  display: block;
+  width: 100%;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 18px;
+  background: var(--blue);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: .2px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--blue-deep), 0 10px 20px rgba(10,117,188,.3);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn-main:active{
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--blue-deep), 0 5px 12px rgba(10,117,188,.25);
+}
+
+/* ============================================================
+   ОБЩИЕ ЗАГОЛОВКИ
+   ============================================================ */
 .title{
   font-family: 'Comfortaa', 'Nunito', sans-serif;
   font-weight: 700;
@@ -259,8 +341,19 @@ body{
 
 <div class="app">
 
+  <!-- ЭКРАН 0 — ПРИВЕТСТВИЕ ОТ ГЛАВЫ МИНЬОНОВ -->
+  <section class="screen active" id="screen-intro">
+    <div class="intro-card">
+      <div class="intro-badge">👑 Глава миньонов</div>
+      <div class="intro-emoji">🍌</div>
+      <h1 class="intro-title">Вас приветствует глава миньонов и моя викторина!</h1>
+      <p class="intro-text">Bello! Сейчас проверим, насколько хорошо ты знаешь наших жёлтых друзей. Выбирай персонажа и погнали! 🚀</p>
+      <button type="button" class="btn-main" id="btn-start">Начать! 🍌</button>
+    </div>
+  </section>
+
   <!-- ЭКРАН 1 — ВЫБОР ПЕРСОНАЖА -->
-  <section class="screen active" id="screen-select">
+  <section class="screen" id="screen-select">
     <h1 class="title">Выбери, кто ты из миньонов!</h1>
     <p class="subtitle">5 весёлых вопросов и сюрприз 🍌</p>
     <div class="chars" id="chars"></div>
@@ -326,7 +419,7 @@ const QUESTIONS = [
     ]
   },
   {
-    // НОВЫЙ ВОПРОС ПРО МИНЬОНОВ
+    // ВОПРОС ПРО ГЛАЗА МИНЬОНОВ
     text:    (name) => `${name}, а сколько глаз обычно бывает у миньонов?`,
     options: () => [
       'Один или два 👀',
@@ -356,8 +449,8 @@ const QUESTIONS = [
    ★★★★★ ФИНАЛЬНАЯ ФРАЗА НА ЧЁРНОМ ЭКРАНЕ ★★★★★
    Поменяй текст ниже на свой — он появится после затухания.
    Можно использовать HTML-теги, например <br> для переноса строки.
-   ---------Присмотрись в экран... 👀<br>Вот кто нравится мне больше всего ❤️------------------------------------------------------- */
-const FINAL_TEXT = '';
+   ----------Присмотрись в экран... 👀<br>Вот кто нравится мне больше всего ❤️------------------------------------------------------ */
+const FINAL_TEXT = '👀';
 
 /* ================================================================
    2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
@@ -374,8 +467,10 @@ function shuffle(arr) {
 /* ================================================================
    3. ССЫЛКИ НА ЭЛЕМЕНТЫ
    ================================================================ */
+const screenIntro  = document.getElementById('screen-intro');
 const screenSelect = document.getElementById('screen-select');
 const screenQuiz   = document.getElementById('screen-quiz');
+const btnStart     = document.getElementById('btn-start');
 const charsEl      = document.getElementById('chars');
 const progressEl   = document.getElementById('progress');
 const quizCard     = document.getElementById('quiz-card');
@@ -398,14 +493,23 @@ let state = {
    5. ИНИЦИАЛИЗАЦИЯ
    ================================================================ */
 function init() {
+  // Кнопка «Начать» на приветственном экране
+  btnStart.addEventListener('click', () => {
+    screenIntro.classList.remove('active');
+    screenSelect.classList.add('active');
+  });
+
+  // Точки-прогресс
   QUESTIONS.forEach(() => {
     const dot = document.createElement('span');
     dot.className = 'dot';
     progressEl.appendChild(dot);
   });
 
+  // Карточки персонажей
   CHARACTERS.forEach(ch => charsEl.appendChild(makeCharCard(ch)));
 
+  // Финальный текст на чёрном экране
   finalTextEl.innerHTML = FINAL_TEXT;
 }
 
@@ -499,7 +603,7 @@ function handleAnswer(q) {
 
   qOptionsEl.style.pointerEvents = 'none';
 
-  // Финальный вопрос → сразу быстро уходим в чёрный экран
+  // Финальный вопрос → быстро уходим в чёрный экран
   if (q.final) {
     setTimeout(startBlackout, 120);
     return;
@@ -519,7 +623,6 @@ function startBlackout() {
   document.body.style.overflow = 'hidden';
   blackoutEl.classList.add('show');
 
-  // Через 0.8 сек после начала затухания показываем тёплый текст
   setTimeout(() => {
     finalTextEl.classList.add('show');
   }, 800);
